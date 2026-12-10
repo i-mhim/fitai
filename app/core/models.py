@@ -90,3 +90,13 @@ class ExerciseProgression(Base):
     from_key: Mapped[str] = mapped_column(ForeignKey("exercises.key", ondelete="CASCADE"), primary_key=True)
     to_key: Mapped[str] = mapped_column(ForeignKey("exercises.key", ondelete="CASCADE"), primary_key=True)
     advancement_criteria: Mapped[str] = mapped_column(String(500))
+
+
+class WeeklyAvailabilityProfile(Base):
+    __tablename__ = "weekly_availability_profiles"
+
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    days: Mapped[list[dict[str, str | int]]] = mapped_column(JSON)
+    equipment: Mapped[list[str]] = mapped_column(JSON)
