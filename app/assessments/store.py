@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.models import AssessmentAnswer, AssessmentRecord
 from app.assessments.engine import AssessmentSession
 from app.assessments.questions import QUESTIONS
-from app.goals.schemas import GoalPreviewRequest
+from app.goals.schemas import GoalPreviewRequest, GoalType
 
 
 def from_record(record: AssessmentRecord) -> AssessmentSession:
@@ -45,3 +45,17 @@ def persist_answer(db: Session, record: AssessmentRecord, session: AssessmentSes
     record.status = session.status
     record.safety_flags = list(session.safety_flags)
     db.commit()
+
+
+def load_latest_assessment(db: Session, owner_id: str, goal_type: GoalType | None = None) -> AssessmentSession | None:
+    query = (
+        select(AssessmentRecord)
+        .where(AssessmentRecord.user_id == owner_id)
+        .options(selectinload(AssessmentRecord.answers))
+        .order_by(AssessmentRecord.created_at.desc(), AssessmentRecord.id.desc())
+        .limit(1)
+    )
+    if goal_type is not None:
+        query = query.where(AssessmentRecord.goal_type == goal_type)
+    record = db.scalar(query)
+    return from_record(record) if record is not None else None
