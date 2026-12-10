@@ -5,6 +5,7 @@ from app.availability.router import router as availability_router
 from app.exercises.router import router as exercises_router
 from app.feasibility.router import router as feasibility_router
 from app.goals.router import router as goals_router
+from app.planner.router import router as planner_router
 
 app = FastAPI(title="Adaptive Fitness API", version="0.5.0")
 app.include_router(auth_router)
@@ -13,6 +14,7 @@ app.include_router(assessments_router)
 app.include_router(feasibility_router)
 app.include_router(exercises_router)
 app.include_router(availability_router)
+app.include_router(planner_router)
 
 @app.get("/health")
 def health() -> dict[str, str]:

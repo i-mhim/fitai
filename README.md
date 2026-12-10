@@ -48,6 +48,24 @@ Use lowercase weekday names and whole-minute durations from 1 to 1440. Equipment
 uses the catalog values (`none`, `wall`, `stable_surface`, and `spotter`).
 Each weekday and equipment value can appear once. Empty lists are accepted.
 
+## Weekly push-up plan
+
+Send `GET /v1/assessments/{assessment_id}/weekly-plan` with the assessment
+owner's bearer token. The preview recomputes feasibility from persisted answers
+and reads the current catalog and availability profile. A ready response
+contains up to three 10-minute sessions on nonconsecutive available weekdays,
+including across the Sunday–Monday boundary. Each session lists one exercise,
+sets, repetitions, and rest. Its policy version identifies the fixed starter
+rules. A blocked response includes a reason and the feasibility result.
+
+The first policy considers wall push-ups when a wall is available and floor
+push-ups when the assessment reports at least two controlled floor repetitions.
+It uses catalog prerequisites and skips catalog entries outside those two
+validated variants. Floor volume is capped at half of the reported single-set
+baseline, up to five reps per set. Sessions are relative to weekdays and can be
+previewed again after changing availability. The preview uses self-reported
+evidence and leaves goal dates to the feasibility result.
+
 ## Security notes
 
 - Rotate any JWT signing secret previously committed to GitHub. The historical Git commit containing a secret can remain accessible even if the current branch changes. Deleting a line in a later commit does **not** remove the leaked value from git history.
