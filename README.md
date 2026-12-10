@@ -17,6 +17,16 @@ FastAPI backend with goal validation, adaptive fitness assessments, persisted us
 
 The app automatically loads the repository-root `.env` file **before** it constructs the database engine, and shell environment variables take priority. You no longer need `source .env` just to start the Python API.
 
+## Training dashboard
+
+Open [FitAI](http://127.0.0.1:8000/) after starting the backend. Create an account
+or sign in, complete a push-up assessment, and set your weekly availability.
+The dashboard shows your adaptive plan and lets you record or edit workouts.
+It resumes your latest push-up assessment after sign-in. Authentication is scoped to
+the browser tab and lasts until sign-out, tab closure, or token expiry.
+
+The frontend is served by FastAPI and uses the same origin as the API.
+
 ## API testing
 
 1. Register with `POST /v1/auth/register` using `{"email":"you@example.com","password":"a-long-unique-password"}`.

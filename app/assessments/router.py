@@ -4,11 +4,11 @@ from sqlalchemy.orm import Session
 from app.auth.security import get_current_user
 from app.core.db import get_db
 from app.core.models import User
-from app.goals.schemas import GoalPreviewRequest
+from app.goals.schemas import GoalPreviewRequest, GoalType
 from app.assessments.engine import AssessmentSession, next_question, record_answer
 from app.assessments.questions import QUESTIONS, Question
 from app.assessments.schemas import AnswerSubmission, AssessmentStateView, AssessmentSummaryView, OptionView, QuestionView, RecordedAnswerView
-from app.assessments.store import create_assessment, load_assessment, persist_answer
+from app.assessments.store import create_assessment, load_assessment, load_latest_assessment, persist_answer
 
 router = APIRouter(prefix="/v1/assessments", tags=["assessments"])
 
@@ -72,3 +72,15 @@ def get_assessment_summary(assessment_id: str, db: Session = Depends(get_db), us
                                  status=session.status, answers=answer_views, modules_covered=list(dict.fromkeys(a.module for a in answer_views)),
                                  safety_flags=list(session.safety_flags), next_step=step,
                                  note="Self-reported responses only. This prototype does not offer medical clearance, exercise prescriptions, or goal-feasibility predictions.")
+
+
+@router.get("/latest", response_model=AssessmentStateView)
+def get_latest_assessment(
+    goal_type: GoalType | None = None,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> AssessmentStateView:
+    session = load_latest_assessment(db, user.id, goal_type)
+    if session is None:
+        raise HTTPException(404, detail="Assessment session not found")
+    return state_view(session)

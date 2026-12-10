@@ -1,4 +1,8 @@
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from app.auth.router import router as auth_router
 from app.assessments.router import router as assessments_router
 from app.availability.router import router as availability_router
@@ -21,3 +25,12 @@ app.include_router(workouts_router)
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
+app.mount("/assets/frontend", StaticFiles(directory=FRONTEND_DIR), name="frontend-assets")
+
+
+@app.get("/", include_in_schema=False)
+def frontend() -> FileResponse:
+    return FileResponse(FRONTEND_DIR / "index.html")
