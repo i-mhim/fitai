@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from app.auth.router import router as auth_router
 from app.assessments.router import router as assessments_router
+from app.availability.router import router as availability_router
 from app.exercises.router import router as exercises_router
 from app.feasibility.router import router as feasibility_router
 from app.goals.router import router as goals_router
@@ -11,6 +12,7 @@ app.include_router(goals_router)
 app.include_router(assessments_router)
 app.include_router(feasibility_router)
 app.include_router(exercises_router)
+app.include_router(availability_router)
 
 @app.get("/health")
 def health() -> dict[str, str]:

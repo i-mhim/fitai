@@ -35,6 +35,19 @@ For example, `GET /v1/exercises?goal_type=pushup_repetitions&equipment=none&equi
 
 The catalog is public and read-only. Entries include prerequisites, progression criteria, and links to easier variants where available. Filters match catalog metadata. Individual suitability still depends on the user's assessment. The Alembic migration creates and seeds the catalog.
 
+## Weekly availability
+
+Use your bearer token with `GET /v1/availability` to read your profile and
+`PUT /v1/availability` to replace it. GET returns 404 until the first PUT.
+
+```json
+{"days": [{"weekday": "monday", "session_minutes": 30}], "equipment": ["wall"]}
+```
+
+Use lowercase weekday names and whole-minute durations from 1 to 1440. Equipment
+uses the catalog values (`none`, `wall`, `stable_surface`, and `spotter`).
+Each weekday and equipment value can appear once. Empty lists are accepted.
+
 ## Security notes
 
 - Rotate any JWT signing secret previously committed to GitHub. The historical Git commit containing a secret can remain accessible even if the current branch changes. Deleting a line in a later commit does **not** remove the leaked value from git history.
