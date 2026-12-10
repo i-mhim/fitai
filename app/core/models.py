@@ -1,7 +1,7 @@
 """Database entities. Assessments belong to users; answers are append-only."""
 from datetime import datetime, timezone
 from uuid import uuid4
-from sqlalchemy import DateTime, ForeignKey, Integer, JSON, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, JSON, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.db import Base
 
@@ -52,3 +52,41 @@ class AssessmentAnswer(Base):
     value: Mapped[int | str] = mapped_column(JSON, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
     assessment: Mapped[AssessmentRecord] = relationship(back_populates="answers")
+
+
+class Exercise(Base):
+    __tablename__ = "exercises"
+
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    description: Mapped[str] = mapped_column(String(500))
+    muscle_groups: Mapped[list[str]] = mapped_column(JSON)
+    equipment: Mapped[str] = mapped_column(String(30))
+    difficulty: Mapped[str] = mapped_column(String(20))
+    prerequisites: Mapped[list[str]] = mapped_column(JSON)
+
+    goal_tags: Mapped[list["ExerciseGoalTag"]] = relationship(order_by="ExerciseGoalTag.goal_type")
+    progressions: Mapped[list["ExerciseProgression"]] = relationship(
+        foreign_keys="ExerciseProgression.from_key", order_by="ExerciseProgression.to_key"
+    )
+    regressions: Mapped[list["ExerciseProgression"]] = relationship(
+        foreign_keys="ExerciseProgression.to_key", order_by="ExerciseProgression.from_key"
+    )
+
+
+class ExerciseGoalTag(Base):
+    __tablename__ = "exercise_goal_tags"
+
+    exercise_key: Mapped[str] = mapped_column(
+        ForeignKey("exercises.key", ondelete="CASCADE"), primary_key=True
+    )
+    goal_type: Mapped[str] = mapped_column(String(40), primary_key=True)
+
+
+class ExerciseProgression(Base):
+    __tablename__ = "exercise_progressions"
+    __table_args__ = (CheckConstraint("from_key <> to_key", name="ck_exercise_progression_distinct"),)
+
+    from_key: Mapped[str] = mapped_column(ForeignKey("exercises.key", ondelete="CASCADE"), primary_key=True)
+    to_key: Mapped[str] = mapped_column(ForeignKey("exercises.key", ondelete="CASCADE"), primary_key=True)
+    advancement_criteria: Mapped[str] = mapped_column(String(500))
