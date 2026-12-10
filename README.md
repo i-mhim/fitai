@@ -1,6 +1,6 @@
-# FitAI Backend · Phase 4
+# FitAI Backend · Phase 5A
 
-FastAPI backend with goal validation, adaptive fitness assessments, persisted user-owned answers, and a conservative goal feasibility endpoint. This is a prototype, **not** medical clearance, a training prescription, or an accuracy-validated achievement-date predictor.
+FastAPI backend with goal validation, adaptive fitness assessments, persisted user-owned answers, a conservative goal feasibility endpoint, and a curated exercise catalog. This is a prototype, **not** medical clearance, a training prescription, or an accuracy-validated achievement-date predictor.
 
 ## Local development (Mac/Linux)
 
@@ -26,6 +26,14 @@ The app automatically loads the repository-root `.env` file **before** it constr
 5. Query `GET /v1/assessments/{assessment_id}/feasibility` for the conservative feasibility assessment.
 
 Run the complete test suite with `python -m pytest -q`. Tests use isolated SQLite; GitHub Actions also runs a PostgreSQL migration smoke test.
+
+## Exercise catalog
+
+`GET /v1/exercises` lists the curated catalog and accepts optional `q`, `goal_type`, `difficulty`, and `equipment` filters. Repeat `equipment` to match any of the selected requirements.
+
+For example, `GET /v1/exercises?goal_type=pushup_repetitions&equipment=none&equipment=wall` lists push-up exercises that require no equipment or a wall. An empty result is returned as `[]`.
+
+The catalog is public and read-only. Entries include prerequisites, progression criteria, and links to easier variants where available. Filters match catalog metadata. Individual suitability still depends on the user's assessment. The Alembic migration creates and seeds the catalog.
 
 ## Security notes
 
