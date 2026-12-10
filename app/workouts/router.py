@@ -58,7 +58,7 @@ def save_workout(
         policy_version = existing.plan_policy_version
         snapshot = existing.planned_session
     else:
-        plan = plan_for_assessment(db, saved[1], user.id)
+        plan = plan_for_assessment(db, saved[1], user.id, workout_date)
         if plan.status != "ready":
             raise HTTPException(status_code=409, detail={"reason": plan.reason})
         weekday = WEEKDAYS[workout_date.weekday()]
