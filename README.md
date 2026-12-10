@@ -66,6 +66,31 @@ baseline, up to five reps per set. Sessions are relative to weekdays and can be
 previewed again after changing availability. The preview uses self-reported
 evidence and leaves goal dates to the feasibility result.
 
+### Adaptive progression
+
+The weekly plan includes a `progression` decision with a reason and the workout
+dates it considered. Use the optional `as_of=YYYY-MM-DD` query parameter to
+preview a specific training date. The default is the current UTC date. Only
+logs strictly before that date contribute, and a first workout save uses its
+workout date as the cutoff.
+
+- **Progress** after two comparable sessions complete all planned reps with
+  exertion at most 5 and explicitly reported zero discomfort. The policy
+  restores a reduced set first, then adds one rep per set up to the volume cap.
+- **Regress** after incomplete reps, exertion of 8 or higher, reported mild
+  discomfort, or two comparable skipped sessions. The policy reduces reps by
+  one first, then reduces sets if needed.
+- **Hold** while more feedback is needed, after a single skip, or at a volume
+  limit. Performance decisions use the most recent comparable sessions in a
+  14-day window.
+- **Pause** when the latest log reports discomfort of 4 or higher. This blocks
+  new sessions for that assessment while that log is the latest evidence.
+
+Progression stays on the exercise selected by the planner. Each generated
+decision and schedule has a deterministic revision identifier, which workout
+logs preserve in their session snapshot. A historical preview uses current
+availability and current log data, including corrections.
+
 ## Workout history
 
 Use `PUT /v1/assessments/{assessment_id}/workouts/{workout_date}` with the

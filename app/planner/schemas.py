@@ -1,5 +1,6 @@
 """Response contracts for the first weekly push-up planner."""
 
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -10,7 +11,7 @@ from app.feasibility.schemas import FeasibilityResponse
 
 BlockReason = Literal[
     "unsupported_goal", "feasibility_blocked", "availability_missing",
-    "no_eligible_exercise", "no_session_fits",
+    "no_eligible_exercise", "no_session_fits", "workout_discomfort",
 ]
 
 
@@ -28,6 +29,13 @@ class PlannedSession(BaseModel):
     available_minutes: int
     planned_minutes: int
     exercise: PlannedExercise
+    plan_revision: str | None = None
+
+
+class ProgressionDecision(BaseModel):
+    action: Literal["progress", "hold", "regress", "paused"]
+    reason: str
+    workout_dates: list[date]
 
 
 class WeeklyPlan(BaseModel):
@@ -35,5 +43,7 @@ class WeeklyPlan(BaseModel):
     policy_version: str
     status: Literal["ready", "blocked"]
     reason: BlockReason | None = None
+    revision: str | None = None
+    progression: ProgressionDecision | None = None
     feasibility: FeasibilityResponse
     sessions: list[PlannedSession] = Field(default_factory=list)
