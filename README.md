@@ -66,6 +66,30 @@ baseline, up to five reps per set. Sessions are relative to weekdays and can be
 previewed again after changing availability. The preview uses self-reported
 evidence and leaves goal dates to the feasibility result.
 
+## Workout history
+
+Use `PUT /v1/assessments/{assessment_id}/workouts/{workout_date}` with the
+assessment owner's bearer token. Use the local workout date in YYYY-MM-DD
+format and the exercise key from the plan.
+
+```json
+{"exercise_key": "floor_pushup", "status": "performed", "reps_by_set": [5, 3], "exertion": 7, "discomfort": 1}
+```
+
+Each entry in `reps_by_set` records the repetitions in one completed set.
+Exertion and discomfort are optional whole-number ratings from 0 to 10.
+For a skipped exercise, use `status: "skipped"` with no sets or exertion.
+You can still record discomfort.
+
+The first save requires a session on that weekday in the current weekly plan.
+It preserves the planned session and policy version alongside the actual
+outcome. Repeating PUT on the same assessment and date replaces the outcome
+while retaining the original session, even after availability changes.
+
+Use `GET /v1/assessments/{assessment_id}/workouts` for newest-first history.
+The default page size is 50. Set `limit` to 1–100 and pass the last returned
+workout date as `before` to retrieve older entries.
+
 ## Security notes
 
 - Rotate any JWT signing secret previously committed to GitHub. The historical Git commit containing a secret can remain accessible even if the current branch changes. Deleting a line in a later commit does **not** remove the leaked value from git history.

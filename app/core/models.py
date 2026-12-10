@@ -1,7 +1,7 @@
 """Database entities. Assessments belong to users; answers are append-only."""
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from uuid import uuid4
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, JSON, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Integer, JSON, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.db import Base
 
@@ -100,3 +100,16 @@ class WeeklyAvailabilityProfile(Base):
     )
     days: Mapped[list[dict[str, str | int]]] = mapped_column(JSON)
     equipment: Mapped[list[str]] = mapped_column(JSON)
+
+
+class WorkoutLog(Base):
+    __tablename__ = "workout_logs"
+
+    assessment_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("assessment_sessions.id", ondelete="CASCADE"), primary_key=True
+    )
+    workout_date: Mapped[date] = mapped_column(Date, primary_key=True)
+    exercise_key: Mapped[str] = mapped_column(String(60))
+    plan_policy_version: Mapped[str] = mapped_column(String(60))
+    planned_session: Mapped[dict] = mapped_column(JSON)
+    outcome: Mapped[dict] = mapped_column(JSON)
